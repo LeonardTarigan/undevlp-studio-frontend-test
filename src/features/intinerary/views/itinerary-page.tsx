@@ -1,10 +1,39 @@
+"use client";
+
 import { PlusIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@/components/base/button";
+import { FieldGroup, FieldSet } from "@/components/base/field";
 import { Separator } from "@/components/base/separator";
 import { DayItem } from "../components/day-item";
+import EmptyDaysSection from "../components/empty-days-section";
+import useItineraryForm from "../hooks/use-itinerary-form";
 
 export default function InteneraryPage() {
+  const { onSubmit, fields, remove, control, handleAddDay } =
+    useItineraryForm();
+
+  const isPlansEmpty = fields.length === 0;
+
+  const renderEmptySection = () => isPlansEmpty && <EmptyDaysSection />;
+
+  const renderDayPlanItems = () =>
+    fields.map((field, index) => {
+      const day = index + 1;
+
+      return (
+        <DayItem
+          key={field.id}
+          id={field.id}
+          index={index}
+          label={`Day ${day}`}
+          control={control}
+          defaultOpen={day === fields.length}
+          onDelete={() => remove(index)}
+        />
+      );
+    });
+
   return (
     <main className="max-w-3xl w-full mx-auto py-10 flex flex-col gap-10">
       <section className="space-y-2">
@@ -16,15 +45,26 @@ export default function InteneraryPage() {
       <Separator />
       <section className="space-y-5">
         <h2 className="text-2xl font-semibold">Day by Day</h2>
-        <DayItem label="Day 1" />
-        <DayItem label="Day 2" />
-        <Button className="w-fit px-5 mt-2">
+        {renderEmptySection()}
+        <form id="itinerary-form" onSubmit={onSubmit}>
+          <FieldSet className="space-y-5">
+            <FieldGroup>{renderDayPlanItems()}</FieldGroup>
+          </FieldSet>
+        </form>
+        <Button className="w-fit px-5 mt-2" onClick={handleAddDay}>
           <HugeiconsIcon icon={PlusIcon} />
-          Day 3
+          <span>Day {fields.length + 1}</span>
         </Button>
       </section>
       <Separator />
-      <Button className="w-fit px-5">Save</Button>
+      <Button
+        type="submit"
+        form="itinerary-form"
+        disabled={isPlansEmpty}
+        className="w-fit px-5"
+      >
+        Save
+      </Button>
     </main>
   );
 }

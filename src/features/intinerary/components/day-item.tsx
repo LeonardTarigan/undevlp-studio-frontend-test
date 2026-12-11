@@ -7,21 +7,41 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
+import { type Control, Controller } from "react-hook-form";
 import { Button } from "@/components/base/button";
+import { Checkbox } from "@/components/base/checkbox";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/base/collapsible";
+import {
+  Field,
+  FieldContent,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldSet,
+} from "@/components/base/field";
 import { Separator } from "@/components/base/separator";
+import { Textarea } from "@/components/base/textarea";
+import DeleteConfirmationDialog from "@/components/composed/delete-confirmation-dialog";
+import mealOptions from "../constants/meal-options";
+import type { ItineraryFormData } from "../schemas/itinerary.schema";
 
-type DayItemProps = {
+interface DayItemProps {
+  id: string;
+  index: number;
+  control: Control<ItineraryFormData>;
   label: string;
   defaultOpen?: boolean;
-  onDelete?: () => void;
-};
+  onDelete: () => void;
+}
 
 export function DayItem({
+  id,
+  index,
+  control,
   label,
   defaultOpen = false,
   onDelete,
@@ -29,6 +49,39 @@ export function DayItem({
   const [open, setOpen] = useState(defaultOpen);
 
   const toggleIcon = open ? UnfoldLessIcon : UnfoldMoreIcon;
+
+  const renderMealOptions = () =>
+    mealOptions.map(({ key, label }) => {
+      const id = `day-${index}-meal-${key}`;
+
+      return (
+        <Controller
+          key={id}
+          name={`plans.${index}.meals.${key}`}
+          control={control}
+          render={({ field: { value, onChange, ...field }, fieldState }) => (
+            <Field data-invalid={fieldState.invalid} className="w-fit gap-2">
+              <FieldContent>
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    {...field}
+                    id={id}
+                    checked={value}
+                    onCheckedChange={onChange}
+                  />
+                  <FieldLabel
+                    htmlFor={id}
+                    className="font-normal whitespace-nowrap"
+                  >
+                    {label}
+                  </FieldLabel>
+                </div>
+              </FieldContent>
+            </Field>
+          )}
+        />
+      );
+    });
 
   return (
     <Collapsible
@@ -40,16 +93,21 @@ export function DayItem({
         <span className="font-medium">{label}</span>
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-8 text-red-600 hover:bg-red-50 hover:text-red-600"
-            onClick={onDelete}
-          >
-            <HugeiconsIcon icon={Delete02Icon} size={16} />
-          </Button>
-
+          <DeleteConfirmationDialog
+            title={`Delete Day?`}
+            description="This will permanently everything in it, including its title, meals, and any activities or transfers. This action cannot be undone."
+            onDelete={onDelete}
+            triggerElement={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8 text-red-600 hover:bg-red-50 hover:text-red-600"
+              >
+                <HugeiconsIcon icon={Delete02Icon} size={16} />
+              </Button>
+            }
+          />
           <CollapsibleTrigger
             render={
               <Button
@@ -66,10 +124,40 @@ export function DayItem({
       </div>
 
       <CollapsibleContent>
-        <div className="mx-6">
+        <div className="px-6 pb-6 space-y-5">
           <Separator className="px-6" />
+          <div className="space-y-3">
+            <h3 className="font-semibold">Title</h3>
+            <Controller
+              key={id}
+              name={`plans.${index}.title`}
+              control={control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldContent>
+                    <Textarea
+                      {...field}
+                      aria-invalid={fieldState.invalid}
+                      placeholder="e.g. Arrive at Ngurah Rai Airport, transfer to Ubud"
+                    />
+                  </FieldContent>
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+          </div>
+          <Separator className="px-6" />
+          <div className="space-y-3">
+            <h3 className="font-semibold">Meals</h3>
+            <FieldSet>
+              <FieldGroup className="flex-row gap-5">
+                {renderMealOptions()}
+              </FieldGroup>
+            </FieldSet>
+          </div>
         </div>
-        <div className="px-6 py-4">Content</div>
       </CollapsibleContent>
     </Collapsible>
   );
