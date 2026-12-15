@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "statics-backoffice.mytripology.com",
+        pathname: "/assets/image/**",
+      },
+    ],
+  },
 };
 
 export default nextConfig;

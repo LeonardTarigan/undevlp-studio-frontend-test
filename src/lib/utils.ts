@@ -1,1 +1,13 @@
+import type { Room } from "@/features/intinerary/types/room.type";
+
 export { cn } from "cn";
+
+export const toLabel = (value: string): string =>
+  value
+    .split("_")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+
+export const formatRoomBedsToString = (room: Room) =>
+  room.beds.map((bed) => `${bed.quantity} ${toLabel(bed.type)}`).join(", ");

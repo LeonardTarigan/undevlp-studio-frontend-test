@@ -6,9 +6,23 @@ const mealSchema = z.object({
   dinner: z.boolean(),
 });
 
+const roomSchema = z.object({
+  hotelId: z.string().min(1, { error: "Hotel ID cannot be empty" }),
+  id: z.string().min(1, { error: "Room ID cannot be empty" }),
+  image: z.object({
+    url: z.string(),
+    alt: z.string(),
+  }),
+  hotelName: z.string().min(1, { error: "Hotel name cannot be empty" }),
+  name: z.string().min(1, { error: "Room name cannot be empty" }),
+  location: z.string().min(1, { error: "Location cannot be empty" }),
+  beds: z.string(),
+});
+
 const dayPlanSchema = z.object({
   title: z.string().min(1, { error: "Title cannot be empty" }),
   meals: mealSchema,
+  rooms: z.array(roomSchema),
 });
 
 export const itinerarySchema = z.object({

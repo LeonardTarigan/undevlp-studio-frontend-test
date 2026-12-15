@@ -6,7 +6,7 @@ import { Button } from "@/components/base/button";
 import { FieldGroup, FieldSet } from "@/components/base/field";
 import { Separator } from "@/components/base/separator";
 import { DayItem } from "../components/day-item";
-import EmptyDaysSection from "../components/empty-days-section";
+import EmptySection from "../components/empty-section";
 import useItineraryForm from "../hooks/use-itinerary-form";
 
 export default function InteneraryPage() {
@@ -15,7 +15,13 @@ export default function InteneraryPage() {
 
   const isPlansEmpty = fields.length === 0;
 
-  const renderEmptySection = () => isPlansEmpty && <EmptyDaysSection />;
+  const renderEmptySection = () =>
+    isPlansEmpty && (
+      <EmptySection
+        title="No days added yet"
+        description="Start building your itinerary by adding the first day. You can fill in its title, meals, activities, and transfers afterward."
+      />
+    );
 
   const renderDayPlanItems = () =>
     fields.map((field, index) => {

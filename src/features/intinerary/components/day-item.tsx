@@ -6,8 +6,9 @@ import {
   UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import Image from "next/image";
 import { useState } from "react";
-import { type Control, Controller } from "react-hook-form";
+import { type Control, Controller, useFieldArray } from "react-hook-form";
 import { Button } from "@/components/base/button";
 import { Checkbox } from "@/components/base/checkbox";
 import {
@@ -25,9 +26,12 @@ import {
 } from "@/components/base/field";
 import { Separator } from "@/components/base/separator";
 import { Textarea } from "@/components/base/textarea";
+import { toast } from "@/components/base/toast";
 import DeleteConfirmationDialog from "@/components/composed/delete-confirmation-dialog";
 import mealOptions from "../constants/meal-options";
 import type { ItineraryFormData } from "../schemas/itinerary.schema";
+import AccommodationDialog from "./accommodation-dialog";
+import EmptySection from "./empty-section";
 
 interface DayItemProps {
   id: string;
@@ -49,6 +53,24 @@ export function DayItem({
   const [open, setOpen] = useState(defaultOpen);
 
   const toggleIcon = open ? UnfoldLessIcon : UnfoldMoreIcon;
+
+  const {
+    fields: roomFields,
+    append: appendRoom,
+    remove: removeRoom,
+  } = useFieldArray({
+    control,
+    name: `plans.${index}.rooms`,
+  });
+
+  const handleRemoveRoom = (id: number, name: string) => () => {
+    removeRoom(id);
+    toast.add({
+      type: "success",
+      title: "Room removed",
+      description: `Room ${name} has been removed from your itinerary.`,
+    });
+  };
 
   const renderMealOptions = () =>
     mealOptions.map(({ key, label }) => {
@@ -82,6 +104,56 @@ export function DayItem({
         />
       );
     });
+
+  const renderRooms = () => {
+    if (roomFields.length === 0)
+      return (
+        <EmptySection
+          title="No rooms added yet"
+          description="Add an accommodation to this day."
+        />
+      );
+
+    return roomFields.map((room, index) => (
+      <div
+        key={room.id}
+        className="w-full flex justify-between gap-4 bg-olive-50 p-3 rounded-xl border boredr-olive-700"
+      >
+        <div className="relative size-24 shrink-0 overflow-hidden rounded-md bg-muted">
+          {room.image.url ? (
+            <Image
+              src={room.image.url}
+              alt={room.name}
+              fill
+              sizes="80px"
+              className="object-cover"
+            />
+          ) : null}
+        </div>
+
+        <div className="grow">
+          <h4 className="font-semibold">{room.hotelName}</h4>
+          <p className="text-sm text-olive-500">{room.name}</p>
+          <div className="flex text-sm text-olive-500 gap-2 mt-3">
+            <span>
+              {room.location} {"//"} {room.beds}
+            </span>
+          </div>
+        </div>
+
+        <DeleteConfirmationDialog
+          title={`Delete Room?`}
+          description="This will remove the selected room from the itinerary."
+          onDelete={handleRemoveRoom(index, room.name)}
+          triggerElement={
+            <Button size="sm" variant="destructive">
+              Delete
+            </Button>
+          }
+        />
+      </div>
+    ));
+  };
 
   return (
     <Collapsible
@@ -156,6 +228,18 @@ export function DayItem({
                 {renderMealOptions()}
               </FieldGroup>
             </FieldSet>
+          </div>
+          <Separator className="px-6" />
+          <div className="space-y-3 w-full">
+            <h3 className="font-semibold">Rooms</h3>
+            <FieldSet>
+              <FieldGroup className="flex flex-col gap-5">
+                {renderRooms()}
+              </FieldGroup>
+            </FieldSet>
+            <div className="flex justify-center mt-5">
+              <AccommodationDialog appendRoom={appendRoom} />
+            </div>
           </div>
         </div>
       </CollapsibleContent>

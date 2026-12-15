@@ -28,6 +28,7 @@ const useItineraryForm = () => {
     append({
       title: "",
       meals: { breakfast: false, lunch: false, dinner: false },
+      rooms: [],
     });
 
   const onSubmit = handleSubmit((data: ItineraryFormData) => {
