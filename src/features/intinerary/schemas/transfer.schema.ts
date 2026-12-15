@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { timeUnits } from "../constants/time-unit-options";
 import { transportationTypes } from "../constants/transportation-type-options";
+import { vehicleFuels } from "../constants/vehicle-fuel-options";
+import { vehicleSizes } from "../constants/vehicle-size-options";
 
 export const transferLocationSchema = z.object({
   uuid: z.uuid(),
@@ -14,7 +16,9 @@ export const transferBaseSchema = z.object({
     error: "Transportation type is required",
   }),
   duration: z.number({ error: "Duration is required" }).min(1, "Min. 1"),
-  unit: z.enum(timeUnits, { error: "Unit is required" }),
+  unit: z.enum(timeUnits).optional(),
+  vehicleSize: z.enum(vehicleSizes).optional(),
+  fuelType: z.enum(vehicleFuels).optional(),
 });
 
 export const transferSchema = transferBaseSchema.refine(

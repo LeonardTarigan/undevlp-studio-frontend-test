@@ -185,8 +185,10 @@ export function DayItem({
               endLocation={activityAndTransfer.end.name}
               approxDuration={formatDuration(
                 activityAndTransfer.duration,
-                activityAndTransfer.unit,
+                activityAndTransfer.unit ?? null,
               )}
+              fuelType={activityAndTransfer.fuelType}
+              vehicleSize={activityAndTransfer.vehicleSize}
               onRemove={handleRemoveActivityAndTransfer(index)}
             />
           );

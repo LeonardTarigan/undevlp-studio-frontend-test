@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type UseFieldArrayAppend, useForm } from "react-hook-form";
+import { type UseFieldArrayAppend, useForm, useWatch } from "react-hook-form";
 import type { ItineraryFormData } from "../schemas/itinerary.schema";
 import {
   type TransferFormData,
@@ -29,7 +29,13 @@ export default function useTransferForm({
     },
   });
 
+  const transportationtypeValue = useWatch({
+    control,
+    name: "transportationType",
+  });
+
   const handleSubmitForm = (transfer: TransferFormData) => {
+    console.log(transfer);
     appendActivityAndTransfer({
       type: "transfer",
       start: transfer.start,
@@ -37,12 +43,15 @@ export default function useTransferForm({
       unit: transfer.unit,
       duration: transfer.duration,
       transportationType: transfer.transportationType,
+      vehicleSize: transfer.vehicleSize,
+      fuelType: transfer.fuelType,
     });
 
     onSuccess?.();
   };
 
   return {
+    transportationtypeValue,
     control,
     reset,
     onSubmit: handleSubmit(handleSubmitForm),
