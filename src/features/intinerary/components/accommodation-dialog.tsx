@@ -169,7 +169,7 @@ export default function AccommodationDialog({
             <ComboboxInput placeholder="Select accommodation" />
             <ComboboxContent>
               {isLoadingHotels ? (
-                <Spinner className="mx-auto py-5 size-6" />
+                <Spinner className="mx-auto my-5 size-6" />
               ) : (
                 <>
                   <ComboboxEmpty className="py-5">No match found</ComboboxEmpty>

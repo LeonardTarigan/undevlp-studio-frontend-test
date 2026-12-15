@@ -35,7 +35,7 @@ export default function ActivityDialog({
   const [debouncedSearch] = useDebounce(search, 300);
 
   const { data: activities, isLoading: isLoadingActivities } =
-    useQueryActivities({ q: debouncedSearch });
+    useQueryActivities(debouncedSearch);
 
   const handleClickAddActivity = (activity: Activity) => () => {
     appendActivityAndTransfer({
