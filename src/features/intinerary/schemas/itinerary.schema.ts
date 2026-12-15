@@ -7,8 +7,8 @@ const mealSchema = z.object({
 });
 
 const roomSchema = z.object({
-  hotelId: z.string().min(1, { error: "Hotel ID cannot be empty" }),
-  id: z.string().min(1, { error: "Room ID cannot be empty" }),
+  hotelId: z.uuid(),
+  id: z.uuid(),
   image: z.object({
     url: z.string(),
     alt: z.string(),
@@ -19,10 +19,26 @@ const roomSchema = z.object({
   beds: z.string(),
 });
 
+const activitySchema = z.object({
+  type: z.literal("activity"),
+  id: z.uuid(),
+  title: z.string().min(1, { error: "Title cannot be empty" }),
+  description: z.string().min(1, { error: "Description cannot be empty" }),
+  location: z.string().min(1, { error: "Location cannot be empty" }),
+  image: z.string(),
+  duration: z.object({
+    time: z.number(),
+    indicator: z.string().nullable(),
+  }),
+});
+
+const activityTransferSchema = z.discriminatedUnion("type", [activitySchema]);
+
 const dayPlanSchema = z.object({
   title: z.string().min(1, { error: "Title cannot be empty" }),
   meals: mealSchema,
   rooms: z.array(roomSchema),
+  activitiesAndTransfers: z.array(activityTransferSchema),
 });
 
 export const itinerarySchema = z.object({

@@ -24,11 +24,14 @@ const useItineraryForm = () => {
     control,
   });
 
+  console.log(errors);
+
   const handleAddDay = () =>
     append({
       title: "",
       meals: { breakfast: false, lunch: false, dinner: false },
       rooms: [],
+      activitiesAndTransfers: [],
     });
 
   const onSubmit = handleSubmit((data: ItineraryFormData) => {

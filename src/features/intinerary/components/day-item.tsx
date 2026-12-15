@@ -28,9 +28,12 @@ import { Separator } from "@/components/base/separator";
 import { Textarea } from "@/components/base/textarea";
 import { toast } from "@/components/base/toast";
 import DeleteConfirmationDialog from "@/components/composed/delete-confirmation-dialog";
+import { formatDuration } from "@/lib/utils";
 import mealOptions from "../constants/meal-options";
 import type { ItineraryFormData } from "../schemas/itinerary.schema";
 import AccommodationDialog from "./accommodation-dialog";
+import ActivityDialog from "./activity-dialog";
+import ActivityItemCard from "./activity-item-card";
 import EmptySection from "./empty-section";
 
 interface DayItemProps {
@@ -63,12 +66,30 @@ export function DayItem({
     name: `plans.${index}.rooms`,
   });
 
-  const handleRemoveRoom = (id: number, name: string) => () => {
-    removeRoom(id);
+  const {
+    fields: activityAndTransferFields,
+    append: appendActivityAndTransfer,
+    remove: removeActivityAndTransfer,
+  } = useFieldArray({
+    control,
+    name: `plans.${index}.activitiesAndTransfers`,
+  });
+
+  const handleRemoveRoom = (index: number, name: string) => () => {
+    removeRoom(index);
     toast.add({
       type: "success",
       title: "Room removed",
       description: `Room ${name} has been removed from your itinerary.`,
+    });
+  };
+
+  const handleRemoveActivityAndTransfer = (index: number) => () => {
+    removeActivityAndTransfer(index);
+    toast.add({
+      type: "success",
+      title: "Activity and transfer removed",
+      description: `Activity and transfer has been removed from your itinerary.`,
     });
   };
 
@@ -155,6 +176,39 @@ export function DayItem({
     ));
   };
 
+  const renderActivitiesAndTransfers = () => {
+    if (activityAndTransferFields.length === 0)
+      return (
+        <EmptySection
+          title="No activity or transfer added yet"
+          description="Add an activity or transfer to this day."
+        />
+      );
+
+    return activityAndTransferFields.map((activityAndTransfer, index) => {
+      switch (activityAndTransfer.type) {
+        case "activity":
+          return (
+            <ActivityItemCard
+              key={activityAndTransfer.id}
+              id={activityAndTransfer.id}
+              title={activityAndTransfer.title}
+              image={activityAndTransfer.image}
+              description={activityAndTransfer.description}
+              location={activityAndTransfer.location}
+              approxDuration={formatDuration(
+                activityAndTransfer.duration.time,
+                activityAndTransfer.duration.indicator,
+              )}
+              onRemove={handleRemoveActivityAndTransfer(index)}
+            />
+          );
+        default:
+          return null;
+      }
+    });
+  };
+
   return (
     <Collapsible
       open={open}
@@ -198,6 +252,7 @@ export function DayItem({
       <CollapsibleContent>
         <div className="px-6 pb-6 space-y-5">
           <Separator className="px-6" />
+
           <div className="space-y-3">
             <h3 className="font-semibold">Title</h3>
             <Controller
@@ -220,7 +275,9 @@ export function DayItem({
               )}
             />
           </div>
+
           <Separator className="px-6" />
+
           <div className="space-y-3">
             <h3 className="font-semibold">Meals</h3>
             <FieldSet>
@@ -229,7 +286,25 @@ export function DayItem({
               </FieldGroup>
             </FieldSet>
           </div>
+
           <Separator className="px-6" />
+
+          <div className="space-y-3 w-full">
+            <h3 className="font-semibold">Activities & Transfers</h3>
+            <FieldSet>
+              <FieldGroup className="flex flex-col gap-5">
+                {renderActivitiesAndTransfers()}
+              </FieldGroup>
+            </FieldSet>
+            <div className="flex justify-center mt-5">
+              <ActivityDialog
+                appendActivityAndTransfer={appendActivityAndTransfer}
+              />
+            </div>
+          </div>
+
+          <Separator className="px-6" />
+
           <div className="space-y-3 w-full">
             <h3 className="font-semibold">Rooms</h3>
             <FieldSet>

@@ -11,3 +11,10 @@ export const toLabel = (value: string): string =>
 
 export const formatRoomBedsToString = (room: Room) =>
   room.beds.map((bed) => `${bed.quantity} ${toLabel(bed.type)}`).join(", ");
+
+export const formatDuration = (duration: number, indicator: string | null) => {
+  if (indicator) {
+    return `${duration} ${indicator}`;
+  }
+  return null;
+};
