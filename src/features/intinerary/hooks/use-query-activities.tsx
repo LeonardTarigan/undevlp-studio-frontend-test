@@ -10,7 +10,7 @@ interface UseQueryRoomsParams {
 
 export default function useQueryActivities({ q }: UseQueryRoomsParams) {
   const res = useQuery<Activity[]>({
-    queryKey: [QUERY_ACTIVITY_KEY, { q }],
+    queryKey: [QUERY_ACTIVITY_KEY, q],
     queryFn: async () => {
       const { data } = await getActivities({ q });
       return data;

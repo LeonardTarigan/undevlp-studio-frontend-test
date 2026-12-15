@@ -9,12 +9,17 @@ interface GetRoomsParams {
   bed?: string;
 }
 
-interface GetActivitiesParams {
+interface GetParams {
   q?: string;
   limit?: number;
 }
 
-export const getHotels = () => http.get<ApiResponse<Hotel[]>>("hotels").json();
+export const getHotels = ({ q, limit }: GetParams) =>
+  http
+    .get<ApiResponse<Hotel[]>>("hotels", {
+      searchParams: { limit: limit ?? 5, ...(q && { q }) },
+    })
+    .json();
 
 export const getRooms = ({ hotelId, bed }: GetRoomsParams) =>
   http
@@ -23,7 +28,7 @@ export const getRooms = ({ hotelId, bed }: GetRoomsParams) =>
     })
     .json();
 
-export const getActivities = ({ q, limit }: GetActivitiesParams) =>
+export const getActivities = ({ q, limit }: GetParams) =>
   http
     .get<ApiResponse<Activity[]>>("activities", {
       searchParams: { limit: limit ?? 5, ...(q && { q }) },

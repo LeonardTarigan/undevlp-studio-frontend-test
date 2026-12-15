@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
 import { useState } from "react";
 import type { UseFieldArrayAppend } from "react-hook-form";
+import { useDebounce } from "use-debounce";
 import { Badge } from "@/components/base/badge";
 import { Button } from "@/components/base/button";
 import {
@@ -41,8 +42,12 @@ export default function AccommodationDialog({
   const [open, setOpen] = useState(false);
   const [selectedBed, setSelectedBed] = useState<string>();
   const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
+  const [hotelSearch, setHotelSearch] = useState("");
 
-  const { data: hotels } = useQueryHotels();
+  const [debouncedHotelSearch] = useDebounce(hotelSearch, 500);
+
+  const { data: hotels, isLoading: isLoadingHotels } =
+    useQueryHotels(debouncedHotelSearch);
   const { data: rooms, isLoading: isLoadingRooms } = useQueryRooms({
     hotelId: selectedHotel?.uuid,
     bed: selectedBed,
@@ -156,18 +161,27 @@ export default function AccommodationDialog({
             items={hotels}
             value={selectedHotel}
             onValueChange={setSelectedHotel}
+            inputValue={hotelSearch}
+            onInputValueChange={setHotelSearch}
+            filter={null}
             itemToStringLabel={(hotel: Hotel) => hotel.name}
           >
             <ComboboxInput placeholder="Select accommodation" />
             <ComboboxContent>
-              <ComboboxEmpty>No items found.</ComboboxEmpty>
-              <ComboboxList>
-                {(item: Hotel) => (
-                  <ComboboxItem key={item.uuid} value={item}>
-                    {item.name}
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
+              {isLoadingHotels ? (
+                <Spinner className="mx-auto py-5 size-6" />
+              ) : (
+                <>
+                  <ComboboxEmpty className="py-5">No match found</ComboboxEmpty>
+                  <ComboboxList>
+                    {(item: Hotel) => (
+                      <ComboboxItem key={item.uuid} value={item}>
+                        {item.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </>
+              )}
             </ComboboxContent>
           </Combobox>
         </div>
