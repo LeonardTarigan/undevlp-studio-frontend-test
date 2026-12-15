@@ -6,7 +6,6 @@ import {
   UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import Image from "next/image";
 import { useState } from "react";
 import { type Control, Controller, useFieldArray } from "react-hook-form";
 import { Button } from "@/components/base/button";
@@ -35,6 +34,7 @@ import AccommodationDialog from "./accommodation-dialog";
 import ActivityDialog from "./activity-dialog";
 import ActivityItemCard from "./activity-item-card";
 import EmptySection from "./empty-section";
+import RoomItemCard from "./room-item-card";
 
 interface DayItemProps {
   id: string;
@@ -75,12 +75,12 @@ export function DayItem({
     name: `plans.${index}.activitiesAndTransfers`,
   });
 
-  const handleRemoveRoom = (index: number, name: string) => () => {
+  const handleRemoveRoom = (index: number) => () => {
     removeRoom(index);
     toast.add({
       type: "success",
       title: "Room removed",
-      description: `Room ${name} has been removed from your itinerary.`,
+      description: `Room has been removed from your itinerary.`,
     });
   };
 
@@ -136,43 +136,15 @@ export function DayItem({
       );
 
     return roomFields.map((room, index) => (
-      <div
+      <RoomItemCard
         key={room.id}
-        className="w-full flex justify-between gap-4 bg-olive-50 p-3 rounded-xl border boredr-olive-700"
-      >
-        <div className="relative size-24 shrink-0 overflow-hidden rounded-md bg-muted">
-          {room.image.url ? (
-            <Image
-              src={room.image.url}
-              alt={room.name}
-              fill
-              sizes="80px"
-              className="object-cover"
-            />
-          ) : null}
-        </div>
-
-        <div className="grow">
-          <h4 className="font-semibold">{room.hotelName}</h4>
-          <p className="text-sm text-olive-500">{room.name}</p>
-          <div className="flex text-sm text-olive-500 gap-2 mt-3">
-            <span>
-              {room.location} {"//"} {room.beds}
-            </span>
-          </div>
-        </div>
-
-        <DeleteConfirmationDialog
-          title={`Delete Room?`}
-          description="This will remove the selected room from the itinerary."
-          onDelete={handleRemoveRoom(index, room.name)}
-          triggerElement={
-            <Button size="sm" variant="destructive">
-              Delete
-            </Button>
-          }
-        />
-      </div>
+        image={room.image.url}
+        name={room.name}
+        hotelName={room.hotelName}
+        location={room.location}
+        beds={room.beds}
+        onRemove={handleRemoveRoom(index)}
+      />
     ));
   };
 
@@ -191,7 +163,6 @@ export function DayItem({
           return (
             <ActivityItemCard
               key={activityAndTransfer.id}
-              id={activityAndTransfer.id}
               title={activityAndTransfer.title}
               image={activityAndTransfer.image}
               description={activityAndTransfer.description}

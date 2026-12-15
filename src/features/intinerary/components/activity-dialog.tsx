@@ -66,9 +66,7 @@ export default function ActivityDialog({
       return (
         <div className="text-center py-5 text-olive-500">
           <h4 className="font-semibold">No matching activities found</h4>
-          <p className="text-sm">
-            Try adjusting your filters or searching with different criteria.
-          </p>
+          <p className="text-sm">Try searching with different keyword.</p>
         </div>
       );
 
@@ -87,7 +85,7 @@ export default function ActivityDialog({
         </div>
 
         <div className="grow">
-          <h4 className="font-semibold">{activity.title}</h4>
+          <h4 className="font-semibold line-clamp-1">{activity.title}</h4>
           <p className="text-sm text-olive-500 line-clamp-1">
             {activity.description}
           </p>

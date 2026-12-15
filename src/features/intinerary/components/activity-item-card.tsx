@@ -3,7 +3,6 @@ import { Button } from "@/components/base/button";
 import DeleteConfirmationDialog from "@/components/composed/delete-confirmation-dialog";
 
 interface ActivityItemCardProps {
-  id: string;
   image: string;
   title: string;
   description: string;
@@ -13,7 +12,6 @@ interface ActivityItemCardProps {
 }
 
 export default function ActivityItemCard({
-  id,
   image,
   title,
   description,
@@ -22,10 +20,7 @@ export default function ActivityItemCard({
   onRemove,
 }: ActivityItemCardProps) {
   return (
-    <div
-      key={id}
-      className="w-full flex justify-between gap-4 bg-olive-50 p-3 rounded-xl border boredr-olive-700"
-    >
+    <div className="w-full flex justify-between gap-4 bg-olive-50 p-3 rounded-xl border boredr-olive-700">
       <div className="relative size-24 shrink-0 overflow-hidden rounded-md bg-muted">
         {image ? (
           <Image
@@ -39,7 +34,7 @@ export default function ActivityItemCard({
       </div>
 
       <div className="grow">
-        <h4 className="font-semibold">{title}</h4>
+        <h4 className="font-semibold line-clamp-1">{title}</h4>
         <p className="text-sm text-olive-500">
           {location} {approxDuration && `// Approx. ${approxDuration}`}
         </p>
