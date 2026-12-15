@@ -109,12 +109,13 @@ When the user clicks **Save** at the bottom of the page, React Hook Form runs `h
 
 ## Assumptions, UX Additions & Known Limitations
 
-Because the Figma design and specification leave room for interpretation around validation rules and edge cases, a few practical decisions were made during implementation.
+Because the Figma design and specification leave room for interpretation around validation rules, API defaults, and edge cases, a few practical decisions were made during implementation.
 
-### Validation Assumptions
+### Form & API Assumptions
 - **Day Title is Required:** Each day in the itinerary must have a title before the form can be submitted.
 - **Meals are Optional:** Users are not forced to pick at least one meal (breakfast, lunch, or dinner) for a day to be valid.
 - **Empty Lists are Allowed:** A day can still be saved even if no activities, transfers, or accommodation rooms have been added to it yet.
+- **API Combobox Defaults & Limits:** For every async combobox backed by an API (locations, activities, hotels, and rooms), results are capped at `limit=5` to keep the dropdown list compact, and the initial options load automatically using an empty search keyword (`q=""`) before the user starts typing.
 
 ### Extra UX Handling Beyond the Design
 To make the interface feel complete and prevent accidental data loss, several interaction states not explicitly shown in Figma were added:
@@ -129,7 +130,6 @@ To deliver a stable build within the assignment deadline, a few features and UX 
 - **Airplane Conditional Fields:** While car-specific fields (`vehicleSize` and `fuelType`) are implemented, additional fields for airplane transfers (such as cabin class) were omitted due to time constraints.
 - **Editing Existing Transfers:** Users can add and delete transfers, but an in-place edit flow for existing transfer cards was deferred to meet the deadline.
 - **Deleting Intermediate Days:** Removing a day from the middle of a multi-day list (for example, deleting Day 2 out of 3 days) needs cleaner day re-numbering handling.
-
 
 ## AI Usage
 
