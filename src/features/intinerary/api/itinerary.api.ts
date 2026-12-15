@@ -2,6 +2,7 @@ import http from "@/lib/http";
 import type { ApiResponse } from "@/types/api.type";
 import type { Activity } from "../types/activity.type";
 import type { Hotel } from "../types/hotel.type";
+import type { Location } from "../types/location.type";
 import type { Room } from "../types/room.type";
 
 interface GetRoomsParams {
@@ -31,6 +32,13 @@ export const getRooms = ({ hotelId, bed }: GetRoomsParams) =>
 export const getActivities = ({ q, limit }: GetParams) =>
   http
     .get<ApiResponse<Activity[]>>("activities", {
+      searchParams: { limit: limit ?? 5, ...(q && { q }) },
+    })
+    .json();
+
+export const getLocations = ({ q, limit }: GetParams) =>
+  http
+    .get<ApiResponse<Location[]>>("locations", {
       searchParams: { limit: limit ?? 5, ...(q && { q }) },
     })
     .json();

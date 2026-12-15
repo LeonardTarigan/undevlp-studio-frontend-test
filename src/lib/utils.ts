@@ -1,4 +1,5 @@
 import type { Room } from "@/features/intinerary/types/room.type";
+import type { Option } from "@/types/option.type";
 
 export { cn } from "cn";
 
@@ -18,3 +19,8 @@ export const formatDuration = (duration: number, indicator: string | null) => {
   }
   return null;
 };
+
+export const isSameOption = (a: Option, b: Option) => a.value === b.value;
+
+export const findOption = (items: Option[], value?: string) =>
+  items.find((item) => item.value === value) ?? null;

@@ -158,7 +158,7 @@ export default function AccommodationDialog({
         </DialogHeader>
         <div className="space-y-2">
           <Combobox
-            items={hotels}
+            items={hotels ?? []}
             value={selectedHotel}
             onValueChange={setSelectedHotel}
             inputValue={hotelSearch}

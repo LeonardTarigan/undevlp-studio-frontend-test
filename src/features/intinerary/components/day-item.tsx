@@ -35,6 +35,8 @@ import ActivityDialog from "./activity-dialog";
 import ActivityItemCard from "./activity-item-card";
 import EmptySection from "./empty-section";
 import RoomItemCard from "./room-item-card";
+import TransferDialog from "./transfer-dialog";
+import TransferItemCard from "./transfer-item-card";
 
 interface DayItemProps {
   id: string;
@@ -174,6 +176,20 @@ export function DayItem({
               onRemove={handleRemoveActivityAndTransfer(index)}
             />
           );
+        case "transfer":
+          return (
+            <TransferItemCard
+              key={activityAndTransfer.id}
+              transportationType={activityAndTransfer.transportationType}
+              startLocation={activityAndTransfer.start.name}
+              endLocation={activityAndTransfer.end.name}
+              approxDuration={formatDuration(
+                activityAndTransfer.duration,
+                activityAndTransfer.unit,
+              )}
+              onRemove={handleRemoveActivityAndTransfer(index)}
+            />
+          );
         default:
           return null;
       }
@@ -267,8 +283,12 @@ export function DayItem({
                 {renderActivitiesAndTransfers()}
               </FieldGroup>
             </FieldSet>
-            <div className="flex justify-center mt-5">
+            <div className="flex gap-5 items-center justify-center mt-5">
               <ActivityDialog
+                appendActivityAndTransfer={appendActivityAndTransfer}
+              />
+              <p className="text-olive-500">or</p>
+              <TransferDialog
                 appendActivityAndTransfer={appendActivityAndTransfer}
               />
             </div>

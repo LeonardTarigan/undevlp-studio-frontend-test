@@ -24,8 +24,6 @@ const useItineraryForm = () => {
     control,
   });
 
-  console.log(errors);
-
   const handleAddDay = () =>
     append({
       title: "",

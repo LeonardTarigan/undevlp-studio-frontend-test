@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { transferBaseSchema } from "./transfer.schema";
 
 const mealSchema = z.object({
   breakfast: z.boolean(),
@@ -32,7 +33,15 @@ const activitySchema = z.object({
   }),
 });
 
-const activityTransferSchema = z.discriminatedUnion("type", [activitySchema]);
+const commonTransferSchema = z.object({
+  type: z.literal("transfer"),
+  ...transferBaseSchema.shape,
+});
+
+const activityTransferSchema = z.discriminatedUnion("type", [
+  activitySchema,
+  commonTransferSchema,
+]);
 
 const dayPlanSchema = z.object({
   title: z.string().min(1, { error: "Title cannot be empty" }),
@@ -54,3 +63,6 @@ export type ItinerarySchema = typeof itinerarySchema;
 
 export type DayPlanFormData = z.infer<DayPlanSchema>;
 export type ItineraryFormData = z.infer<ItinerarySchema>;
+
+export type ActivityTransferFormData = z.infer<typeof activityTransferSchema>;
+export type ActivityTransferType = ActivityTransferFormData["type"];
