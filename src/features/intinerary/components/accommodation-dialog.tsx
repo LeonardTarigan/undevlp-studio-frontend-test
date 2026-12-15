@@ -22,6 +22,7 @@ import {
 } from "@/components/base/dialog";
 import { Spinner } from "@/components/base/spinner";
 import { toast } from "@/components/base/toast";
+import { ToggleGroup, ToggleGroupItem } from "@/components/base/toggle-group";
 import { formatRoomBedsToString, toLabel } from "@/lib/utils";
 import { roomBeds } from "../constants/room-bed-options";
 import useQueryHotels from "../hooks/use-query-hotels";
@@ -38,12 +39,16 @@ export default function AccommodationDialog({
   appendRoom,
 }: AccommodationDialogProps) {
   const [open, setOpen] = useState(false);
+  const [selectedBed, setSelectedBed] = useState<string>();
   const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
 
   const { data: hotels } = useQueryHotels();
-  const { data: rooms, isLoading: isLoadingRooms } = useQueryRooms(
-    selectedHotel?.uuid,
-  );
+  const { data: rooms, isLoading: isLoadingRooms } = useQueryRooms({
+    hotelId: selectedHotel?.uuid,
+    bed: selectedBed,
+  });
+
+  const handleChangeBed = (value: string[]) => setSelectedBed(value[0]);
 
   const handleClickAddRoom = (room: Room) => () => {
     const bedString = formatRoomBedsToString(room);
@@ -67,17 +72,40 @@ export default function AccommodationDialog({
     setOpen(false);
   };
 
-  const renderBedTypeChips = () =>
-    roomBeds.map((bed) => (
-      <Badge key={bed} variant="outline">
-        {bed}
-      </Badge>
-    ));
+  const renderBedTypeFilter = () => (
+    <ToggleGroup
+      value={selectedBed ? [selectedBed] : []}
+      onValueChange={handleChangeBed}
+      variant="outline"
+      size="sm"
+      spacing={2}
+    >
+      {roomBeds.map((bed) => (
+        <ToggleGroupItem
+          key={bed}
+          value={bed}
+          className="data-pressed:bg-primary data-pressed:text-primary-foreground"
+        >
+          {toLabel(bed)}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  );
 
   const renderRooms = () => {
     if (isLoadingRooms) return <Spinner className="mx-auto my-5 size-6" />;
 
     if (!rooms) return null;
+
+    if (rooms.length === 0)
+      return (
+        <div className="text-center py-5 text-olive-500">
+          <h4 className="font-semibold">No matching rooms found</h4>
+          <p className="text-sm">
+            Try adjusting your filters or searching with different criteria.
+          </p>
+        </div>
+      );
 
     return rooms.map((room) => (
       <div key={room.uuid} className="flex justify-between gap-4">
@@ -146,7 +174,7 @@ export default function AccommodationDialog({
         <div className="flex items-center gap-2">
           <p>Bed</p>
           <p>|</p>
-          {renderBedTypeChips()}
+          {renderBedTypeFilter()}
         </div>
         <div className="space-y-5">{renderRooms()}</div>
       </DialogContent>
